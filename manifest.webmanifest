@@ -1,0 +1,16 @@
+{
+ "name": "Giao Tiếp Mỗi Ngày",
+ "short_name": "Giao Tiếp",
+ "description": "Học 150 câu giao tiếp hằng ngày tiếng Anh và tiếng Nhật, giải thích bằng tiếng Việt",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#3d9be9",
+ "theme_color": "#3d9be9",
+ "lang": "vi",
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+ ]
+}
