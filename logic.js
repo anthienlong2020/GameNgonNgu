@@ -1,7 +1,7 @@
-// Giao Tiếp Mỗi Ngày – phần LOGIC thuần (không đụng giao diện), test bằng: node test_logic.js ./src/logic.js
+// Trò Chơi Ngôn Ngữ (chế độ Giao tiếp mỗi ngày) – phần LOGIC thuần (không đụng giao diện), test bằng: node test_logic.js ./src/logic.js
 (function(root){
 'use strict';
-var PUNCT = /[。、！？!?.,，「」…~〜]/g;
+var PUNCT = /[。、！？!?.,，「」…~〜：:]/g;
 
 function rng(seed){ // mulberry32: số ngẫu nhiên có hạt giống (để test lặp lại được)
   var a = (seed>>>0) || 1;
@@ -18,14 +18,18 @@ function shuffleNew(arr, R){
 // Câu Nhật để hiện (bỏ dấu cách chia mảnh)
 function jaShow(s){ return String(s).replace(/ /g,''); }
 // Chữ của câu theo ngôn ngữ đang học
-function target(sen, lang){ return lang==='ja' ? jaShow(sen[2]) : sen[1]; }
-// Mảnh ghép: EN theo từ, JA theo cụm. Câu quá ngắn (<3 mảnh) thì tách từng chữ (tối đa 16 chữ).
+var COL={en:1, ja:2, zh:4}, READ={ja:3, zh:5};
+function cjk(lang){ return lang==='ja' || lang==='zh'; }
+function target(sen, lang){ var t=sen[COL[lang]]; return cjk(lang) ? jaShow(t) : t; }
+// Cách đọc: Romaji (Nhật), Pinyin (Hoa)
+function reading(sen, lang){ return READ[lang]!==undefined ? (sen[READ[lang]]||'') : ''; }
+// Mảnh ghép: EN theo từ, JA/ZH theo cụm. Câu quá ngắn (<3 mảnh) thì tách từng chữ (tối đa 16 chữ).
 function tiles(sen, lang){
-  var raw = lang==='ja' ? sen[2] : sen[1];
+  var raw = sen[COL[lang]];
   var words = raw.split(/\s+/).map(function(w){ return w.replace(PUNCT,''); }).filter(Boolean);
-  if(lang==='ja' ? words.length<3 : words.length<2){
-    var chars = Array.from(words.join('')).filter(function(c){ return lang==='ja' ? true : /[A-Za-z']/.test(c); });
-    if(chars.length>=3 && chars.length<=16) return {list:chars, chars:true};
+  if(cjk(lang) ? words.length<3 : words.length<2){
+    var chars = Array.from(words.join('')).filter(function(c){ return cjk(lang) ? true : /[A-Za-z']/.test(c); });
+    if(chars.length>=2 && chars.length<=16) return {list:chars, chars:true};
   }
   return {list:words, chars:false};
 }
@@ -53,6 +57,6 @@ function pick(list, n, weak, R){
 }
 function level(xp){ return Math.floor(Math.sqrt((xp||0)/50))+1; }
 
-root.GameLogic = {rng:rng, shuffle:shuffle, shuffleNew:shuffleNew, jaShow:jaShow, target:target, tiles:tiles, sameSeq:sameSeq,
+root.GameLogic = {rng:rng, shuffle:shuffle, shuffleNew:shuffleNew, jaShow:jaShow, target:target, reading:reading, cjk:cjk, tiles:tiles, sameSeq:sameSeq,
   goodPrefix:goodPrefix, choices:choices, stars:stars, dayKey:dayKey, streak:streak, pick:pick, level:level};
 })(typeof window!=='undefined' ? window : globalThis);

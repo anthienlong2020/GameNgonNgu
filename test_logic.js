@@ -6,18 +6,21 @@ const L=globalThis.GameLogic; let fail=0;
 function ok(c,m){ if(!c){ fail++; console.log('FAIL',m); } }
 const R=L.rng(42);
 // 1. Dữ liệu đủ và đúng mẫu
-let n=0; TOPICS.forEach(t=>t.s.forEach(s=>{ n++; ok(s.length===4 && s.every(x=>typeof x==='string'&&x.trim()), 'mẫu câu '+s[0]); ok(!/[A-Za-z]/.test(s[2]),'câu Nhật có chữ Latin: '+s[2]); }));
+let n=0; TOPICS.forEach(t=>t.s.forEach(s=>{ n++; ok(s.length===6 && s.every(x=>typeof x==='string'&&x.trim()), 'mẫu câu '+s[0]); ok(!/[A-Za-z]/.test(s[2]),'câu Nhật có chữ Latin: '+s[2]); ok(!/[A-Za-z]/.test(s[4]),'câu Hoa có chữ Latin: '+s[4]); ok(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(s[5]),'pinyin thiếu dấu: '+s[5]); }));
 ok(n>=100 && n<=200, 'số câu 100-200: '+n);
 // 2. Mảnh ghép ghép lại = câu gốc (bỏ dấu câu)
-TOPICS.forEach(t=>t.s.forEach(s=>{ ['en','ja'].forEach(lg=>{
-  const tl=L.tiles(s,lg); ok(tl.list.length>=2,'ít mảnh: '+s[lg==='ja'?2:1]);
-  const strip=x=>x.replace(/[。、！？!?.,\s]/g,'');
-  ok(strip(tl.list.join(''))===strip(lg==='ja'?L.jaShow(s[2]):s[1]), 'ghép lại sai '+s[1]);
+TOPICS.forEach(t=>t.s.forEach(s=>{ ['en','ja','zh'].forEach(lg=>{
+  const tl=L.tiles(s,lg); ok(tl.list.length>=2,'ít mảnh: '+L.target(s,lg));
+  const strip=x=>x.replace(/[。、！？!?.,，\s]/g,'');
+  ok(strip(tl.list.join(''))===strip(L.target(s,lg)), 'ghép lại sai '+L.target(s,lg));
   ok(tl.list.length<=16,'quá nhiều mảnh '+s[1]);
 });}));
 ok(L.tiles(['','Hello.','こんにちは。',''],'en').chars===true,'Hello tách chữ');
 ok(L.tiles(['','Good morning.','おはよう ございます。',''],'ja').list.length===9,'おはようございます 9 chữ');
 ok(L.tiles(['','How are you?','',''],'en').list.join('|')==='How|are|you','tách từ');
+ok(L.target(TOPICS[0].s[3],'zh')==='你好吗？' && L.reading(TOPICS[0].s[3],'zh')==='Nǐ hǎo ma?' && L.reading(TOPICS[0].s[3],'en')==='','target/reading zh');
+// không có 2 câu trùng nhau trong cùng ngôn ngữ (để câu hỏi chọn không bị 2 đáp án giống)
+['en','ja','zh'].forEach(lg=>{ const seen={}; TOPICS.forEach(t=>t.s.forEach(s=>{ const x=L.target(s,lg); ok(!seen[x],'trùng câu '+lg+': '+x); seen[x]=1; })); });
 // 3. Xáo không trùng
 for(let i=0;i<50;i++){ const a=['a','b','c','d']; ok(!L.sameSeq(L.shuffleNew(a,R),a),'shuffleNew trùng'); }
 ok(L.shuffleNew(['x','x'],R).join('')==='xx','toàn giống nhau');

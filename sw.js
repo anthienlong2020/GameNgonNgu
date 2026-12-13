@@ -1,5 +1,5 @@
-// Giao Tiếp Mỗi Ngày: lưu bản sao để mở nhanh và chơi được khi mất mạng. Mạng trước, bản lưu sau.
-const C = 'gtmn-v1';
+// Trò Chơi Ngôn Ngữ: lưu bản sao để mở nhanh và chơi được khi mất mạng. Mạng trước, bản lưu sau.
+const C = 'tcnn-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

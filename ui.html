@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Giao Tiếp Mỗi Ngày</title>
-<meta name="claude:search" content="Game học 150 câu giao tiếp hằng ngày tiếng Anh và tiếng Nhật, giải thích bằng tiếng Việt. Có thẻ học, ghép câu, chọn nghĩa, nghe hiểu, bảng chữ Kana, đọc to bằng giọng máy, hồ sơ người chơi.">
+<title>Trò Chơi Ngôn Ngữ</title>
+<meta name="claude:search" content="Trò Chơi Ngôn Ngữ: game học tiếng Anh, tiếng Nhật, tiếng Hoa cho người Việt hoặc người biết tiếng Anh. Chế độ Giao tiếp mỗi ngày có 150 câu với thẻ học, ghép câu bong bóng, chọn nghĩa, nghe hiểu, bảng chữ Kana và Pinyin, giọng đọc máy, hồ sơ người chơi.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#3d9be9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Giao Tiếp">
+<meta name="apple-mobile-web-app-title" content="Ngôn Ngữ">
 <style>
   /* Giao diện trời xanh mây trắng – dùng lại từ Nhanh Tay Lẹ Mắt */
   :root{--panel:#ffffffd9;--txt:#14305a;--acc:#ff9f1c;--ok:#06b88a;--bad:#ef476f}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;overflow:hidden;
+  html,body{margin:0;height:100%;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow:hidden;
     background:linear-gradient(180deg,#3d9be9 0%,#78c4fb 42%,#cdeaff 82%,#eef8ff 100%) fixed}
   #sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
   .cl{position:absolute;left:-220px;width:150px;height:46px;border-radius:50px;background:#fff;opacity:.92;animation:drift 90s linear infinite;filter:drop-shadow(0 6px 8px #1d6fc033)}
@@ -61,6 +61,8 @@
   .srow .k{font-size:14px;color:var(--ok)}
   .pchip{display:flex;align-items:center;gap:10px;margin:10px auto 6px;padding:6px 14px 6px 6px;border-radius:30px;font:inherit;cursor:pointer;
     background:#ffffffd0;border:1px solid #fff;box-shadow:0 4px 14px #1d6fc02a;color:var(--txt)}
+  .natrow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:#0f3a73}
+  .natrow button{border:2px solid transparent} .natrow button.on{border-color:var(--acc);font-weight:700;background:#fff7e6}
   .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
   .stat{font-size:13px;background:#ffffffb0;padding:4px 10px;border-radius:12px;white-space:nowrap}
   .av{width:38px;height:38px;border-radius:50%;background:#2f86d61c;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex:none}
@@ -128,13 +130,21 @@
 
 <!-- Màn chính -->
 <div class="screen on" id="home"><div class="hwrap">
-  <h1>🗣️ Giao Tiếp Mỗi Ngày</h1><p class="sub">150 câu nói hằng ngày · học bằng tiếng Việt</p>
+  <h1>🗣️ Trò Chơi Ngôn Ngữ</h1><p class="sub">Học tiếng Anh · Nhật · Hoa qua trò chơi</p>
   <button class="pchip" id="profChip"></button>
   <div class="stats" id="hStats"></div>
+  <div class="natrow"><span>Tiếng mẹ đẻ của bạn:</span><button id="natVi">🇻🇳 Tiếng Việt</button><button id="natEn">🇬🇧 English</button></div>
+  <div class="sechead" style="padding:4px 0 8px">Chọn tiếng muốn học</div>
   <div id="langList"></div>
-  <div class="hbtns"><button id="hSet">⚙️ Cài đặt</button><button id="hFull">⛶ Toàn màn hình</button><button id="hLang">🌐 English</button><button id="bInst2" hidden>⭐ Cài app</button></div>
+  <div class="hbtns"><button id="hSet">⚙️ Cài đặt</button><button id="hFull">⛶ Toàn màn hình</button><button id="bInst2" hidden>⭐ Cài app</button></div>
   <img id="logo" alt="LongOK" src="__LOGO__">
 </div></div>
+
+<!-- Các chế độ chơi của 1 tiếng -->
+<div class="screen" id="modes">
+  <div class="top"><button id="mBack">←</button><h2 id="mTitle"></h2><button id="mSet">⚙️</button></div>
+  <div class="hwrap" id="mBody" style="padding-top:14px"></div>
+</div>
 
 <!-- Danh sách chủ đề -->
 <div class="screen" id="topics">
@@ -159,9 +169,9 @@
   <h2>⚙️ Cài đặt</h2>
   <div class="rowx"><label>Tự đọc to câu mới</label><select id="sAuto"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
   <div class="rowx"><label>Tốc độ giọng đọc</label><select id="sRate"><option value="0.6">Rất chậm</option><option value="0.8">Chậm</option><option value="1">Bình thường</option></select></div>
-  <div class="rowx"><label>Hiện cách đọc Romaji (tiếng Nhật)</label><select id="sRo"><option value="1">Hiện</option><option value="0">Ẩn (khó hơn)</option></select></div>
+  <div class="rowx"><label>Hiện cách đọc (Romaji tiếng Nhật, Pinyin tiếng Hoa)</label><select id="sRo"><option value="1">Hiện</option><option value="0">Ẩn (khó hơn)</option></select></div>
   <div class="rowx"><label>Số câu mỗi lượt chơi</label><select id="sN"><option value="5">5 câu</option><option value="10">10 câu</option><option value="15">15 câu</option></select></div>
-  <div class="btns"><button id="sTestEn">🔊 Thử giọng Anh</button><button id="sTestJa">🔊 Thử giọng Nhật</button></div>
+  <div class="btns"><button id="sTestEn">🔊 Thử giọng Anh</button><button id="sTestJa">🔊 Thử giọng Nhật</button><button id="sTestZh">🔊 Thử giọng Hoa</button></div>
   <div class="note" id="sVoice"></div>
   <div class="btns"><button id="sClose">Đóng</button><button id="sSave" class="pri">Lưu</button></div>
 </div></div>
@@ -217,17 +227,19 @@ function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ to
 var toastT=null;
 function toast(msg){ var t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(function(){ t.style.opacity=0; },1900); }
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
-function show(id){ ['home','topics','topic','play'].forEach(function(s){ $(s).classList.toggle('on', s===id); }); window.scrollTo(0,0); }
+function show(id){ ['home','modes','topics','topic','play'].forEach(function(s){ $(s).classList.toggle('on', s===id); if(s!=='home') $(s).lang=LANGS[S.lang].tag; }); window.scrollTo(0,0); }
 
 // ---------- Câu, nghĩa, tiến độ ----------
-var LANGS={en:{ic:'🇬🇧', vi:'Tiếng Anh', h:210, voice:'en-US'}, ja:{ic:'🇯🇵', vi:'Tiếng Nhật', h:350, voice:'ja-JP'}};
+var LANGS={en:{ic:'🇬🇧', vi:'Tiếng Anh', h:210, voice:'en-US', tag:'en', sub:'Câu giao tiếp hằng ngày'}, ja:{ic:'🇯🇵', vi:'Tiếng Nhật', h:350, voice:'ja-JP', tag:'ja', sub:'Câu giao tiếp + bảng chữ Kana'}, zh:{ic:'🇨🇳', vi:'Tiếng Hoa', h:15, voice:'zh-CN', tag:'zh-CN', sub:'Câu giao tiếp + phiên âm Pinyin'}};
+// Tiếng mẹ đẻ: nghĩa câu và giao diện theo tiếng này; không học lại chính tiếng mẹ đẻ
+function learnable(){ return Object.keys(LANGS).filter(function(l){ return l!==S.native; }); }
 function sen(k){ var p=k.split('-'); return TOPICS[+p[0]].s[+p[1]]; }
 function keysOf(ti){ return TOPICS[ti].s.map(function(_,i){ return ti+'-'+i; }); }
 function allKeys(){ var o=[]; TOPICS.forEach(function(_,ti){ o=o.concat(keysOf(ti)); }); return o; }
 function tg(k){ return L.target(sen(k), S.lang); }
 // Nghĩa: tiếng Việt; riêng khi giao diện English mà đang học tiếng Nhật thì nghĩa bằng tiếng Anh
-function mean(k){ var s=sen(k); return (LANG==='en' && S.lang==='ja') ? s[1] : s[0]; }
-function ro(k){ return S.lang==='ja' && +S.set.ro ? sen(k)[3] : ''; }
+function mean(k){ var s=sen(k); return S.native==='en' ? s[1] : s[0]; }
+function ro(k){ return +S.set.ro ? L.reading(sen(k), S.lang) : ''; }
 function knowN(lang, keys){ var n=0; (keys||allKeys()).forEach(function(k){ if((S.know[lang+':'+k]||0)>=2) n++; }); return n; }
 function weakList(){ var w=S.weak[S.lang]||{}; return Object.keys(w).filter(function(k){ return w[k]; }); }
 function topicName(t){ return LANG==='en' ? t.en : t.vi; }
@@ -242,7 +254,7 @@ function voiceFor(lang){ var code=LANGS[lang].voice, pre=code.slice(0,2); var be
 var warned={};
 function say(text, lang){
   lang=lang||S.lang; if(!('speechSynthesis' in window)){ if(!warned.x){ warned.x=1; toast('Trình duyệt này không có giọng đọc.'); } return; }
-  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang=LANGS[lang].voice; var v=voiceFor(lang); if(v) u.voice=v; else if(voices.length && !warned[lang]){ warned[lang]=1; toast(lang==='ja'?'Máy chưa có giọng đọc tiếng Nhật – xem Cài đặt.':'Máy chưa có giọng đọc tiếng Anh – xem Cài đặt.'); }
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang=LANGS[lang].voice; var v=voiceFor(lang); if(v) u.voice=v; else if(voices.length && !warned[lang]){ warned[lang]=1; toast('Máy chưa có giọng đọc '+LANGS[lang].vi.toLowerCase()+' – xem Cài đặt.'); }
     u.rate=+S.set.rate||0.8; speechSynthesis.speak(u); }catch(e){}
 }
 function sayBtn(getText, big){ var b=el('button','say'+(big?' big':''),'🔊'); b.title='Nghe'; b.setAttribute('aria-label','Nghe'); b.onclick=function(e){ e.stopPropagation(); say(getText()); }; return b; }
@@ -256,18 +268,44 @@ function drawHome(){
   var hs=$('hStats'); hs.innerHTML='';
   [['⭐','Cấp '+L.level(S.xp)], ['✨',(S.xp||0)+' XP'], ['🔥',(S.st&&S.st.days||0)+' ngày liên tiếp']].forEach(function(x){ hs.appendChild(el('span','stat',x[0]+' '+x[1])); });
   var box=$('langList'); box.innerHTML='';
-  Object.keys(LANGS).forEach(function(lg){
+  $('natVi').className=S.native==='vi'?'on':''; $('natEn').className=S.native==='en'?'on':'';
+  learnable().forEach(function(lg){
     var c=LANGS[lg], b=el('button','mcard'); var ic=el('span','ic',c.ic); ic.style.setProperty('--h',c.h);
-    var tx=el('span'); tx.appendChild(el('b',null,c.vi)); tx.appendChild(el('small',null, lg==='ja'?'Câu giao tiếp + bảng chữ Kana':'Câu giao tiếp hằng ngày'));
+    var tx=el('span'); tx.appendChild(el('b',null,c.vi)); tx.appendChild(el('small',null, c.sub));
     tx.appendChild(el('span','st','Đã thuộc '+knowN(lg)+'/'+allKeys().length+' câu'));
-    b.appendChild(ic); b.appendChild(tx); b.onclick=function(){ S.lang=lg; save(); openTopics(); }; box.appendChild(b);
+    b.appendChild(ic); b.appendChild(tx); b.onclick=function(){ S.lang=lg; save(); openModes(); }; box.appendChild(b);
   });
 }
 function goHome(){ try{ speechSynthesis.cancel(); }catch(e){} drawHome(); show('home'); }
 
+// ---------- Các chế độ chơi (mỗi tiếng chứa các chế độ) ----------
+var GAMES=[
+  {id:'daily', ic:'💬', n:'Giao tiếp mỗi ngày', d:'150 câu nói hằng ngày, 10 chủ đề', h:200, open:function(){ openTopics(); }, done:function(){ return knowN(S.lang)>=Math.ceil(allKeys().length*0.8); }},
+  {id:'dialog', ic:'🗨️', n:'Hội thoại ngắn', d:'Nói qua lại theo tình huống', h:40},
+  {id:'type', ic:'⌨️', n:'Gõ lại câu', d:'Nghe hoặc xem nghĩa rồi tự gõ', h:140},
+  {id:'speak', ic:'🎙️', n:'Nói theo', d:'Máy đọc, bạn nói lại, máy chấm', h:330},
+  {id:'vocab', ic:'🖼️', n:'Từ vựng theo chủ đề', d:'Ghép từ với hình', h:90},
+  {id:'fast', ic:'⚡', n:'Nghe nhanh', d:'Nghe tốc độ thật như xem phim', h:260}
+];
+function openModes(){
+  $('mTitle').textContent=LANGS[S.lang].ic+' '+LANGS[S.lang].vi;
+  var b=$('mBody'); b.innerHTML=''; b.appendChild(el('p','sub','Thuộc 80% số câu ở chế độ trước để mở chế độ sau'));
+  GAMES.forEach(function(g,i){
+    var c=el('button','mcard'), ic=el('span','ic',g.ic); ic.style.setProperty('--h',g.h);
+    var tx=el('span'); tx.appendChild(el('b',null,(i+1)+'. '+g.n)); tx.appendChild(el('small',null,g.d));
+    // Luật mở khóa: hoàn thành chế độ trước mới vào được chế độ sau (chế độ 1 xong = thuộc 80% số câu)
+    var prev=GAMES[i-1], unlocked = i===0 || (prev.open && prev.done && prev.done());
+    var st = !unlocked ? '🔒 Hoàn thành chế độ '+i+' để mở' : (g.open ? 'Đã thuộc '+knowN(S.lang)+'/'+allKeys().length+' câu'+(g.done&&g.done()?' ✓':'') : '🛠 Sắp có');
+    tx.appendChild(el('span','st', st));
+    if(!unlocked || !g.open) c.style.opacity='.6';
+    c.appendChild(ic); c.appendChild(tx);
+    c.onclick=function(){ if(!unlocked) toast('Hoàn thành chế độ trước để vào chế độ này'); else if(g.open) g.open(); else toast('Chế độ này sắp có!'); }; b.appendChild(c);
+  });
+  show('modes');
+}
 // ---------- Danh sách chủ đề ----------
 function openTopics(){
-  $('tTitle').textContent=LANGS[S.lang].ic+' '+LANGS[S.lang].vi;
+  $('tTitle').textContent=LANGS[S.lang].ic+' Giao tiếp mỗi ngày';
   var b=$('tBody'); b.innerHTML='';
   b.appendChild(el('div','sechead','Chủ đề'));
   var g=el('div','lgrid');
@@ -456,19 +494,20 @@ function backFromPlay(){ try{ speechSynthesis.cancel(); }catch(e){} $('mWin').cl
 $('wBack').onclick=backFromPlay;
 $('wAgain').onclick=function(){ $('mWin').classList.remove('show'); startPlay(P.mode, P.ti, P.opt); };
 $('pBack').onclick=backFromPlay;
-$('tBack').onclick=goHome; $('oBack').onclick=openTopics;
+$('tBack').onclick=openModes; $('mBack').onclick=goHome; $('oBack').onclick=openTopics;
 
 // ---------- Cài đặt ----------
 function openSet(){ $('sAuto').value=String(+S.set.auto); $('sRate').value=String(S.set.rate); $('sRo').value=String(+S.set.ro); $('sN').value=String(S.set.n);
-  loadVoices(); var en=voiceFor('en'), ja=voiceFor('ja');
-  $('sVoice').textContent='Giọng Anh: '+(en?en.name:'chưa có')+' · Giọng Nhật: '+(ja?ja.name:'chưa có')+'. Thiếu giọng: vào Cài đặt điện thoại/máy tính → Ngôn ngữ → thêm Tiếng Anh/Tiếng Nhật (giọng nói), hoặc mở bằng Chrome.';
+  loadVoices(); var vn=function(l){ var v=voiceFor(l); return v?v.name:'chưa có'; };
+  $('sVoice').textContent='Giọng Anh: '+vn('en')+' · Giọng Nhật: '+vn('ja')+' · Giọng Hoa: '+vn('zh')+'. Thiếu giọng: vào Cài đặt điện thoại/máy tính → Ngôn ngữ → thêm ngôn ngữ đó (giọng nói), hoặc mở bằng Chrome.';
   $('mSet').classList.add('show'); }
-$('hSet').onclick=$('tSet').onclick=$('oSet').onclick=openSet;
+$('hSet').onclick=$('mSet').onclick=$('tSet').onclick=$('oSet').onclick=openSet;
 $('sClose').onclick=function(){ $('mSet').classList.remove('show'); };
 $('sSave').onclick=function(){ S.set={auto:+$('sAuto').value, rate:+$('sRate').value, ro:+$('sRo').value, n:+$('sN').value}; save(); $('mSet').classList.remove('show'); toast('Đã lưu cài đặt');
   if($('topic').classList.contains('on')) openTopic(curTopic); };
 $('sTestEn').onclick=function(){ var o=S.set.rate; S.set.rate=+$('sRate').value; say('Hello! Nice to meet you.','en'); S.set.rate=o; };
 $('sTestJa').onclick=function(){ var o=S.set.rate; S.set.rate=+$('sRate').value; say('こんにちは。はじめまして。','ja'); S.set.rate=o; };
+$('sTestZh').onclick=function(){ var o=S.set.rate; S.set.rate=+$('sRate').value; say('你好，很高兴认识你。','zh'); S.set.rate=o; };
 
 // ---------- Hồ sơ người chơi (dùng lại từ Nhanh Tay Lẹ Mắt) ----------
 if(!S.prof) S.prof={name:'',av:'🦊'};
@@ -478,7 +517,7 @@ function setAv(e,av){ e.innerHTML=''; if(av && av.indexOf('data:')===0){ var i=d
 function drawChip(){ var c=$('profChip'); c.innerHTML=''; var a=el('span','av'); setAv(a,S.prof.av); c.appendChild(a); c.appendChild(el('span',null,S.prof.name||'Đặt biệt danh của bạn')); }
 var pTmp=null;
 function drawProfModal(){ setAv($('pAv'),pTmp.av); var g=$('pGrid'); g.innerHTML=''; AVS.forEach(function(e){ var b=el('button',pTmp.av===e?'on':'',e); b.onclick=function(){ pTmp.av=e; drawProfModal(); }; g.appendChild(b); });
-  $('pInfo').textContent='Cấp '+L.level(S.xp)+' · '+(S.xp||0)+' XP · 🔥 '+(S.st.days||0)+' ngày · Thuộc: Anh '+knowN('en')+', Nhật '+knowN('ja')+' câu'; }
+  $('pInfo').textContent='Cấp '+L.level(S.xp)+' · '+(S.xp||0)+' XP · 🔥 '+(S.st.days||0)+' ngày · Thuộc: Anh '+knowN('en')+', Nhật '+knowN('ja')+', Hoa '+knowN('zh')+' câu'; }
 $('profChip').onclick=function(){ pTmp={name:S.prof.name||'',av:S.prof.av||'🦊'}; $('pName').value=pTmp.name; drawProfModal(); $('mProf').classList.add('show'); };
 $('pUp').onclick=function(){ $('pFile').click(); };
 $('pFile').onchange=function(){ var f=this.files[0]; this.value=''; if(!f) return; shrink(f,128,function(d){ if(d){ pTmp.av=d; drawProfModal(); } }); };
@@ -509,9 +548,13 @@ $('bHowX').onclick=function(){ $('mHow').classList.remove('show'); };
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 
 // ---------- Song ngữ giao diện VI / EN (khung dùng lại từ Nhanh Tay Lẹ Mắt) ----------
-var LANG='vi'; try{ LANG=localStorage.getItem('gtmn_lang')==='en'?'en':'vi'; }catch(e){}
+if(S.native!=='vi' && S.native!=='en'){ S.native='vi'; try{ if(localStorage.getItem('gtmn_lang')==='en') S.native='en'; }catch(e){} }
+if(S.lang===S.native || !LANGS[S.lang]) S.lang=learnable()[0];
+var LANG=S.native;
 var I18N_E={
-'Giao Tiếp Mỗi Ngày':'Everyday Talk','150 câu nói hằng ngày · học bằng tiếng Việt':'150 everyday sentences · explained in Vietnamese',
+'Trò Chơi Ngôn Ngữ':'Language Games','Học tiếng Anh · Nhật · Hoa qua trò chơi':'Learn English · Japanese · Chinese by playing',
+'Giao tiếp mỗi ngày':'Everyday talk','150 câu nói hằng ngày, 10 chủ đề':'150 everyday sentences, 10 topics','Hội thoại ngắn':'Short dialogues','Nói qua lại theo tình huống':'Back-and-forth talk in real situations','Gõ lại câu':'Type the sentence','Nghe hoặc xem nghĩa rồi tự gõ':'Listen or see the meaning, then type it','Nói theo':'Speak after me','Máy đọc, bạn nói lại, máy chấm':'Listen, repeat, get a score','Từ vựng theo chủ đề':'Topic vocabulary','Ghép từ với hình':'Match words with pictures','Nghe nhanh':'Fast listening','Nghe tốc độ thật như xem phim':'Real-speed listening, like movies','🛠 Sắp có':'🛠 Coming soon','Hoàn thành chế độ trước để vào chế độ này':'Finish the previous mode to open this one','Chế độ này sắp có!':'This mode is coming soon!','Thuộc 80% số câu ở chế độ trước để mở chế độ sau':'Learn 80% of the sentences in a mode to unlock the next one',
+'Tiếng mẹ đẻ của bạn:':'Your native language:','Chọn tiếng muốn học':'Choose a language to learn','Tiếng Hoa':'Chinese','Câu Tiếng Hoa':'Chinese sentence','Câu giao tiếp + phiên âm Pinyin':'Everyday sentences + Pinyin',
 'Cài đặt':'Settings','Toàn màn hình':'Full screen','Thoát toàn màn hình':'Exit full screen','Cài app':'Install app',
 'Tiếng Anh':'English','Tiếng Nhật':'Japanese','Câu giao tiếp hằng ngày':'Everyday sentences','Câu giao tiếp + bảng chữ Kana':'Everyday sentences + Kana alphabet',
 'Chủ đề':'Topics','Ôn tập':'Review','Ôn câu hay sai':'Review mistakes','Chưa có câu sai':'No mistakes yet','Trộn tất cả chủ đề':'Mix all topics','Ghép câu, chọn nghĩa, nghe':'Build, meaning, listening',
@@ -523,8 +566,8 @@ var I18N_E={
 'Câu này nghĩa là gì?':'What does this mean?','Nghe và chọn câu bạn vừa nghe':'Listen and pick the sentence you heard','Chữ này đọc là gì?':'How do you read this letter?',
 '✓ Đúng rồi!':'✓ Correct!','✗ Đáp án đúng được tô xanh.':'✗ The right answer is in green.','Hoàn thành!':'Finished!','Về chủ đề':'Back to topic','Chơi lại':'Play again','🏅 Kỷ lục mới!':'🏅 New record!',
 'Tự đọc to câu mới':'Read new sentences aloud','Bật':'On','Tắt':'Off','Tốc độ giọng đọc':'Voice speed','Rất chậm':'Very slow','Chậm':'Slow','Bình thường':'Normal',
-'Hiện cách đọc Romaji (tiếng Nhật)':'Show Romaji (Japanese)','Hiện':'Show','Ẩn (khó hơn)':'Hide (harder)','Số câu mỗi lượt chơi':'Sentences per round','5 câu':'5 sentences','10 câu':'10 sentences','15 câu':'15 sentences',
-'🔊 Thử giọng Anh':'🔊 Test English voice','🔊 Thử giọng Nhật':'🔊 Test Japanese voice','Đóng':'Close','Lưu':'Save','Đã lưu cài đặt':'Settings saved',
+'Hiện cách đọc (Romaji tiếng Nhật, Pinyin tiếng Hoa)':'Show reading (Japanese Romaji, Chinese Pinyin)','Hiện':'Show','Ẩn (khó hơn)':'Hide (harder)','Số câu mỗi lượt chơi':'Sentences per round','5 câu':'5 sentences','10 câu':'10 sentences','15 câu':'15 sentences',
+'🔊 Thử giọng Anh':'🔊 Test English voice','🔊 Thử giọng Nhật':'🔊 Test Japanese voice','🔊 Thử giọng Hoa':'🔊 Test Chinese voice','Máy chưa có giọng đọc tiếng Hoa – xem Cài đặt.':'No Chinese voice on this device – see Settings.','Đóng':'Close','Lưu':'Save','Đã lưu cài đặt':'Settings saved',
 'Hồ sơ người chơi':'Player profile','Đặt biệt danh của bạn':'Set your nickname','Dùng ảnh của bạn':'Use your own picture','Biệt danh':'Nickname','Ví dụ: LongOK':'Example: LongOK','Đã lưu hồ sơ':'Profile saved',
 'Cài game ra màn hình chính':'Install the game on your home screen','Phóng toàn màn hình':'Full screen','Đã hiểu':'Got it',
 'Chưa có câu sai nào. Giỏi lắm!':'No mistakes yet. Great job!','Trình duyệt này không có giọng đọc.':'This browser has no text-to-speech.',
@@ -534,14 +577,14 @@ var I18N_E={
 };
 TOPICS.forEach(function(t){ I18N_E[t.vi]=t.en; });
 var I18N_P=[
-[/^Cấp (\d+)$/,'Level $1'],[/^(\d+) ngày liên tiếp$/,'$1-day streak'],[/^Đã thuộc (\d+)\/(\d+) câu$/,'Learned $1/$2 sentences'],
+[/^Cấp (\d+)$/,'Level $1'],[/^🔒 Hoàn thành chế độ (\d+) để mở$/,'🔒 Finish mode $1 to unlock'],[/^Đã thuộc (\d+)\/(\d+) câu ✓$/,'Learned $1/$2 sentences ✓'],[/^(\d+) ngày liên tiếp$/,'$1-day streak'],[/^Đã thuộc (\d+)\/(\d+) câu$/,'Learned $1/$2 sentences'],
 [/^(\d+) câu · thuộc (\d+)$/,'$1 sentences · learned $2'],[/^(\d+) câu cần ôn$/,'$1 to review'],[/^(\d+)\. (.+)$/,function(m,a,b){ return a+'. '+(I18N_E[b]||b); }],
-[/^Ghép thành câu (Tiếng Anh|Tiếng Nhật) có nghĩa:$/,function(m,a){ return 'Build the '+I18N_E[a]+' sentence that means:'; }],
+[/^Ghép thành câu (Tiếng Anh|Tiếng Nhật|Tiếng Hoa) có nghĩa:$/,function(m,a){ return 'Build the '+I18N_E[a]+' sentence that means:'; }],
 [/^Chưa đúng, (\d+) mảnh đầu đúng\. Thử lại nhé!$/,'Not yet: the first $1 pieces are right. Try again!'],[/^✓ Chính xác! /,'✓ Correct! '],
 [/^Đúng (\d+)\/(\d+) câu$/,'$1/$2 correct'],[/^\+(\d+) XP · 🔥 (\d+) ngày liên tiếp$/,'+$1 XP · 🔥 $2-day streak'],
 [/^Đã xem hết (\d+) câu\. Giờ thử Ghép câu nhé!$/,'You saw all $1 sentences. Now try Build the sentence!'],
-[/^Cấp (\d+) · (\d+) XP · 🔥 (\d+) ngày · Thuộc: Anh (\d+), Nhật (\d+) câu$/,'Level $1 · $2 XP · 🔥 $3 days · Learned: English $4, Japanese $5'],
-[/^Giọng Anh: (.*) · Giọng Nhật: (.*)\. Thiếu giọng:.*$/,function(m,a,b){ return 'English voice: '+a.replace('chưa có','none')+' · Japanese voice: '+b.replace('chưa có','none')+'. Missing a voice? Open your phone/computer Settings → Language → add English/Japanese speech, or use Chrome.'; }],
+[/^Cấp (\d+) · (\d+) XP · 🔥 (\d+) ngày · Thuộc: Anh (\d+), Nhật (\d+), Hoa (\d+) câu$/,'Level $1 · $2 XP · 🔥 $3 days · Learned: English $4, Japanese $5, Chinese $6'],
+[/^Giọng Anh: (.*) · Giọng Nhật: (.*) · Giọng Hoa: (.*)\. Thiếu giọng:.*$/,function(m,a,b,c){ var n=function(x){ return x.replace('chưa có','none'); }; return 'English voice: '+n(a)+' · Japanese voice: '+n(b)+' · Chinese voice: '+n(c)+'. Missing a voice? Open your phone/computer Settings → Language → add the language (speech), or use Chrome.'; }],
 [/Trên iPhone\/iPad \(mở bằng Safari\): bấm nút <b>Chia sẻ<\/b> rồi chọn <b>Thêm vào MH chính<\/b>\./,'On iPhone/iPad (Safari): tap <b>Share</b>, then <b>Add to Home Screen</b>.'],
 [/Bấm menu <b>⋮<\/b> của trình duyệt rồi chọn <b>Cài đặt ứng dụng<\/b> hoặc <b>Thêm vào màn hình chính<\/b>\./,'Open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.'],
 [/iPhone không cho phóng.*$/,'iPhone Safari does not allow full screen. Tap <b>⭐</b> to install, then open from the icon.'],
@@ -572,14 +615,14 @@ var i18nObs=new MutationObserver(function(list){
 });
 function i18nApply(){
   i18nBusy=true; try{ i18nNode(document.body); }finally{ i18nObs.takeRecords(); i18nBusy=false; }
-  document.documentElement.lang=LANG; document.title=LANG==='en'?'Everyday Talk – English & Japanese':'Giao Tiếp Mỗi Ngày';
-  $('hLang').textContent=LANG==='en'?'🌐 Tiếng Việt':'🌐 English';
+  document.documentElement.lang=LANG; document.title=LANG==='en'?'Language Games – Japanese & Chinese':'Trò Chơi Ngôn Ngữ';
 }
-function setLang(l){ LANG=l; try{ localStorage.setItem('gtmn_lang',l); }catch(e){}
+function setLang(l){ LANG=l; S.native=l; if(S.lang===l) S.lang=learnable()[0]; save(); try{ localStorage.setItem('gtmn_lang',l); }catch(e){}
   // vẽ lại màn đang mở (tên chủ đề, nghĩa câu đổi theo ngôn ngữ)
-  if($('topics').classList.contains('on')) openTopics(); else if($('topic').classList.contains('on')) openTopic(curTopic); else drawHome();
+  if($('modes').classList.contains('on')) openModes(); else if($('topics').classList.contains('on')) openTopics(); else if($('topic').classList.contains('on')) openTopic(curTopic); else drawHome();
   i18nApply(); }
-$('hLang').onclick=function(){ setLang(LANG==='en'?'vi':'en'); };
+$('natVi').onclick=function(){ setLang('vi'); toast('Tiếng mẹ đẻ: Tiếng Việt'); };
+$('natEn').onclick=function(){ setLang('en'); toast('Native language: English'); };
 i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','label']});
 drawHome(); i18nApply();
 window.__gt={S:S, startPlay:startPlay, openTopic:openTopic, openTopics:openTopics, setLang:setLang};

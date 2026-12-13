@@ -1,7 +1,7 @@
 {
- "name": "Giao Tiếp Mỗi Ngày",
- "short_name": "Giao Tiếp",
- "description": "Học 150 câu giao tiếp hằng ngày tiếng Anh và tiếng Nhật, giải thích bằng tiếng Việt",
+ "name": "Trò Chơi Ngôn Ngữ",
+ "short_name": "Ngôn Ngữ",
+ "description": "Học tiếng Anh, Nhật, Hoa qua trò chơi",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
