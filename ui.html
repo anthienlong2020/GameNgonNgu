@@ -98,6 +98,19 @@
   .opts.grid{display:grid;grid-template-columns:1fr 1fr}
   .opts.grid button{text-align:center;font-size:22px;font-weight:700}
   .opts button.ok{background:var(--ok);color:#fff} .opts button.bad{background:var(--bad);color:#fff;animation:shake .3s}
+  .chat{width:100%;display:flex;flex-direction:column;gap:8px}
+  .bub{max-width:82%;padding:10px 13px;border-radius:18px;background:#fff;box-shadow:0 2px 8px #1d6fc025;cursor:pointer;animation:pop .25s}
+  .bub.you{align-self:flex-start;border-bottom-left-radius:4px} .bub.me{align-self:flex-end;background:#dff7ec;border-bottom-right-radius:4px}
+  .bub .tg{font-size:18px;font-weight:700} .bub .ro{font-size:12px;opacity:.7;font-style:italic} .bub .mn{font-size:13px;opacity:.75}
+  .lab{font-size:13px;opacity:.75;text-align:center}
+  .tin{width:100%;font:inherit;font-size:20px;padding:12px;border-radius:14px;border:2px solid #bcdcf7;background:#fff;color:#14305a;text-align:center}
+  .tin.bad{animation:shake .3s;border-color:var(--bad)}
+  .say.rec{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+  .match{width:100%;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .mcol{display:flex;flex-direction:column;gap:8px}
+  .mt{min-height:58px;border-radius:16px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid transparent}
+  .mt.pic{font-size:34px} .mt small{font-size:12px;opacity:.7;font-weight:400}
+  .mt.on{border-color:var(--acc)} .mt.ok{background:#06b88a;color:#fff;opacity:.55;pointer-events:none} .mt.bad{animation:shake .3s;border-color:var(--bad)}
   .glyph{width:150px;height:150px;margin:4px auto;background:radial-gradient(circle at 50% 40%,#fff,#eef0f5);border-radius:50%;box-shadow:0 3px 8px #0003;display:flex;align-items:center;justify-content:center}
   .glyph svg{width:110px;height:110px}
   .row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -144,6 +157,12 @@
 <div class="screen" id="modes">
   <div class="top"><button id="mBack">←</button><h2 id="mTitle"></h2><button id="mSet">⚙️</button></div>
   <div class="hwrap" id="mBody" style="padding-top:14px"></div>
+</div>
+
+<!-- Màn tổng 1 chế độ (chọn bài) -->
+<div class="screen" id="hub">
+  <div class="top"><button id="hBack">←</button><h2 id="hTitle"></h2><button id="hSet2">⚙️</button></div>
+  <div id="hBody"></div>
 </div>
 
 <!-- Danh sách chủ đề -->
@@ -227,7 +246,7 @@ function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ to
 var toastT=null;
 function toast(msg){ var t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(function(){ t.style.opacity=0; },1900); }
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
-function show(id){ ['home','modes','topics','topic','play'].forEach(function(s){ $(s).classList.toggle('on', s===id); if(s!=='home') $(s).lang=LANGS[S.lang].tag; }); window.scrollTo(0,0); }
+function show(id){ ['home','modes','hub','topics','topic','play'].forEach(function(s){ $(s).classList.toggle('on', s===id); if(s!=='home') $(s).lang=LANGS[S.lang].tag; }); window.scrollTo(0,0); }
 
 // ---------- Câu, nghĩa, tiến độ ----------
 var LANGS={en:{ic:'🇬🇧', vi:'Tiếng Anh', h:210, voice:'en-US', tag:'en', sub:'Câu giao tiếp hằng ngày'}, ja:{ic:'🇯🇵', vi:'Tiếng Nhật', h:350, voice:'ja-JP', tag:'ja', sub:'Câu giao tiếp + bảng chữ Kana'}, zh:{ic:'🇨🇳', vi:'Tiếng Hoa', h:15, voice:'zh-CN', tag:'zh-CN', sub:'Câu giao tiếp + phiên âm Pinyin'}};
@@ -281,21 +300,22 @@ function goHome(){ try{ speechSynthesis.cancel(); }catch(e){} drawHome(); show('
 // ---------- Các chế độ chơi (mỗi tiếng chứa các chế độ) ----------
 var GAMES=[
   {id:'daily', ic:'💬', n:'Giao tiếp mỗi ngày', d:'150 câu nói hằng ngày, 10 chủ đề', h:200, open:function(){ openTopics(); }, done:function(){ return knowN(S.lang)>=Math.ceil(allKeys().length*0.8); }},
-  {id:'dialog', ic:'🗨️', n:'Hội thoại ngắn', d:'Nói qua lại theo tình huống', h:40},
-  {id:'type', ic:'⌨️', n:'Gõ lại câu', d:'Nghe hoặc xem nghĩa rồi tự gõ', h:140},
-  {id:'speak', ic:'🎙️', n:'Nói theo', d:'Máy đọc, bạn nói lại, máy chấm', h:330},
-  {id:'vocab', ic:'🖼️', n:'Từ vựng theo chủ đề', d:'Ghép từ với hình', h:90},
-  {id:'fast', ic:'⚡', n:'Nghe nhanh', d:'Nghe tốc độ thật như xem phim', h:260}
+  {id:'dialog', ic:'🗨️', n:'Hội thoại ngắn', d:'Nói qua lại theo tình huống', h:40, open:function(){ openHub('dialog'); }, prog:function(){ return mpN('dialog')+'/'+DIALOGS.length+' bài'; }, done:function(){ return mpN('dialog')>=Math.ceil(DIALOGS.length*0.8); }},
+  {id:'type', ic:'⌨️', n:'Gõ lại câu', d:'Nghe hoặc xem nghĩa rồi tự gõ', h:140, tip:'Tiếng Nhật gõ chữ Nhật hoặc Romaji; tiếng Hoa gõ chữ Hoa hoặc Pinyin không cần dấu.', open:function(){ openHub('type'); }, prog:function(){ return mpN('type')+'/'+allKeys().length+' câu'; }, done:function(){ return mpN('type')>=Math.ceil(allKeys().length*0.8); }},
+  {id:'speak', ic:'🎙️', n:'Nói theo', d:'Máy đọc, bạn nói lại, máy chấm', h:330, tip:'Cần cho phép micro. Chạy tốt nhất trên Chrome (Android, máy tính).', open:function(){ openHub('speak'); }, prog:function(){ return mpN('speak')+'/'+allKeys().length+' câu'; }, done:function(){ return mpN('speak')>=Math.ceil(allKeys().length*0.8); }},
+  {id:'vocab', ic:'🖼️', n:'Từ vựng theo chủ đề', d:'Ghép từ với hình', h:90, open:function(){ openHub('vocab'); }, prog:function(){ return mpN('vocab')+'/'+vocabTotal()+' từ'; }, done:function(){ return mpN('vocab')>=Math.ceil(vocabTotal()*0.8); }},
+  {id:'fast', ic:'⚡', n:'Nghe nhanh', d:'Nghe tốc độ thật như xem phim', h:260, tip:'Câu đọc nhanh, chỉ được nghe lại 1 lần, có 12 giây để chọn.', open:function(){ openHub('fast'); }, prog:function(){ return mpN('fast')+'/'+allKeys().length+' câu'; }, done:function(){ return mpN('fast')>=Math.ceil(allKeys().length*0.8); }}
 ];
 function openModes(){
   $('mTitle').textContent=LANGS[S.lang].ic+' '+LANGS[S.lang].vi;
-  var b=$('mBody'); b.innerHTML=''; b.appendChild(el('p','sub','Thuộc 80% số câu ở chế độ trước để mở chế độ sau'));
+  var b=$('mBody'); b.innerHTML=''; b.appendChild(el('p','sub', isAdmin() ? '👑 Admin LongOK: đã mở hết các chế độ để kiểm tra' : 'Xong 80% ở chế độ trước để mở chế độ sau'));
   GAMES.forEach(function(g,i){
     var c=el('button','mcard'), ic=el('span','ic',g.ic); ic.style.setProperty('--h',g.h);
     var tx=el('span'); tx.appendChild(el('b',null,(i+1)+'. '+g.n)); tx.appendChild(el('small',null,g.d));
     // Luật mở khóa: hoàn thành chế độ trước mới vào được chế độ sau (chế độ 1 xong = thuộc 80% số câu)
-    var prev=GAMES[i-1], unlocked = i===0 || (prev.open && prev.done && prev.done());
-    var st = !unlocked ? '🔒 Hoàn thành chế độ '+i+' để mở' : (g.open ? 'Đã thuộc '+knowN(S.lang)+'/'+allKeys().length+' câu'+(g.done&&g.done()?' ✓':'') : '🛠 Sắp có');
+    var prev=GAMES[i-1], unlocked = i===0 || isAdmin() || (prev.open && prev.done && prev.done());
+    var pr = g.prog ? 'Đã xong '+g.prog() : 'Đã thuộc '+knowN(S.lang)+'/'+allKeys().length+' câu';
+    var st = !unlocked ? '🔒 Hoàn thành chế độ '+i+' để mở' : (g.open ? pr+(g.done&&g.done()?' ✓':'') : '🛠 Sắp có');
     tx.appendChild(el('span','st', st));
     if(!unlocked || !g.open) c.style.opacity='.6';
     c.appendChild(ic); c.appendChild(tx);
@@ -364,7 +384,11 @@ function openTopic(ti){
 var P=null; // lượt chơi hiện tại
 function startPlay(mode, ti, opt){
   opt=opt||{}; var n=+S.set.n||10, R=Math.random, qs=[];
-  if(mode==='kana'){ var src=KANA[opt.set]; qs=L.shuffle(Array.from(src).map(function(c,i){ return {c:c, r:KANA.romaji[i], i:i}; })).slice(0, Math.max(n,10)); }
+  if(mode==='dialog'){ qs=DIALOGS[opt.d].l.map(function(x){ return {w:x[0], k:x[1]}; }); }
+  else if(mode==='vocab'){ var ix=L.shuffle(VOCAB[opt.v].w.map(function(_,j){ return j; })); qs=[]; for(var z=0;z<ix.length;z+=5) qs.push({ws:ix.slice(z,z+5)}); }
+  else if(mode==='type'||mode==='speak'||mode==='fast'){ var pl = ti>=0 ? keysOf(ti) : allKeys(), notDone={}; pl.forEach(function(k){ if(!mpOf(mode)[k]) notDone[k]=1; });
+    qs=L.pick(pl, Math.min(n, pl.length), notDone, R).map(function(k){ return {k:k}; }); }
+  else if(mode==='kana'){ var src=KANA[opt.set]; qs=L.shuffle(Array.from(src).map(function(c,i){ return {c:c, r:KANA.romaji[i], i:i}; })).slice(0, Math.max(n,10)); }
   else if(mode==='learn'){ qs=keysOf(ti).map(function(k){ return {k:k}; }); }
   else {
     var pool = ti>=0 ? keysOf(ti) : (ti===-1 ? weakList() : allKeys());
@@ -373,16 +397,21 @@ function startPlay(mode, ti, opt){
     qs=ks.map(function(k,i){ return {k:k, t: mode==='mix' ? types[i%3] : mode}; });
     if(mode==='mix') qs=L.shuffle(qs);
   }
-  P={mode:mode, ti:ti, opt:opt, qs:qs, i:0, err:0, ok:0, xp:0, pool: ti>=0 ? keysOf(ti) : allKeys()};
+  clearInterval(fastT); P={mode:mode, ti:ti, opt:opt, qs:qs, i:0, err:0, ok:0, xp:0, pool: ti>=0 ? keysOf(ti) : allKeys(), hub: ['dialog','vocab','type','speak','fast'].indexOf(mode)>=0 ? mode : null};
   show('play'); drawQ();
 }
 function prog(){ $('pBar').style.width=Math.round(100*P.i/P.qs.length)+'%'; $('pCnt').textContent=Math.min(P.i+1,P.qs.length)+'/'+P.qs.length; }
-function curSay(){ var q=P&&P.qs[P.i]; if(!q) return; if(q.c) say(q.c,'ja'); else say(tg(q.k)); }
+function curSay(){ var q=P&&P.qs[P.i]; if(!q) return; if(P.mode==='fast'){ toast('Chế độ Nghe nhanh: dùng nút 🔊 trong khung (chỉ 1 lần)'); return; } if(q.c) say(q.c,'ja'); else if(q.k) say(tg(q.k)); }
 $('pSay2').onclick=curSay;
 function drawQ(){
   prog(); var q=P.qs[P.i], b=$('pBody'); b.innerHTML='';
   if(P.mode==='learn') return drawLearn(q,b);
   if(P.mode==='kana') return drawKana(q,b);
+  if(P.mode==='dialog') return drawDialog(q,b);
+  if(P.mode==='type') return drawType(q,b);
+  if(P.mode==='speak') return drawSpeak(q,b);
+  if(P.mode==='vocab') return drawVocab(q,b);
+  if(P.mode==='fast') return drawFast(q,b);
   var t=q.t; if(t==='build') drawBuild(q,b); else if(t==='pick') drawPick(q,b); else drawListen(q,b);
 }
 function next(){ P.i++; if(P.i>=P.qs.length) return finish(); drawQ(); }
@@ -476,32 +505,192 @@ function drawKana(q,b){
   b.appendChild(box); b.appendChild(fb);
 }
 
+// ================= CHẾ ĐỘ 2–6 =================
+// Tiến độ từng chế độ: S.mp['type:en'] = {mã câu: 1, ...}
+if(!S.mp||typeof S.mp!=='object') S.mp={};
+function mpOf(gid){ var k=gid+':'+S.lang; if(!S.mp[k]) S.mp[k]={}; return S.mp[k]; }
+function mpN(gid){ return Object.keys(mpOf(gid)).length; }
+function mpMark(gid,id){ mpOf(gid)[id]=1; }
+function vocabTotal(){ var n=0; VOCAB.forEach(function(v){ n+=v.w.length; }); return n; }
+function isAdmin(){ return ((S.prof&&S.prof.name)||'').trim().toLowerCase()==='longok'; }
+function sayRate(text, lang, rate){ var o=S.set.rate; S.set.rate=rate; say(text, lang); S.set.rate=o; }
+var VC={en:2, ja:3, zh:5}; // cột từ vựng theo tiếng
+function vWord(w){ return w[VC[S.lang]]; }
+function vRead(w){ return S.lang==='en' ? '' : w[VC[S.lang]+1]; }
+function vMean(w){ return S.native==='en' ? w[2] : w[1]; }
+
+// Màn tổng của 1 chế độ (chọn bài)
+var curHub=null;
+function openHub(gid){
+  curHub=gid; var g=GAMES.filter(function(x){ return x.id===gid; })[0];
+  $('hTitle').textContent=LANGS[S.lang].ic+' '+g.n;
+  var b=$('hBody'); b.innerHTML='';
+  var tot = gid==='dialog' ? DIALOGS.length : (gid==='vocab' ? vocabTotal() : allKeys().length);
+  var unit = gid==='dialog' ? 'bài' : (gid==='vocab' ? 'từ' : 'câu');
+  b.appendChild(el('div','sechead','Đã xong '+mpN(gid)+'/'+tot+' '+unit));
+  if(g.tip) b.appendChild(el('p','sub', g.tip));
+  var gr=el('div','lgrid');
+  if(gid==='dialog'){
+    DIALOGS.forEach(function(d,i){ var r=S.rec[S.lang+':dlg:'+i]; gr.appendChild(lcard(d.ic,(i+1)+'. '+(LANG==='en'?d.en:d.vi), d.l.length+' lượt nói', r?starStr(r):'', mpOf('dialog')[i]?'done':'', mpOf('dialog')[i]?'✓':'', (i*36)%360, function(){ startPlay('dialog',-5,{d:i}); })); });
+  } else if(gid==='vocab'){
+    VOCAB.forEach(function(v,i){ var dn=0; v.w.forEach(function(_,j){ if(mpOf('vocab')[i+'-'+j]) dn++; }); var r=S.rec[S.lang+':voc:'+i];
+      gr.appendChild(lcard(v.ic,(i+1)+'. '+(LANG==='en'?v.en:v.vi), v.w.length+' từ · xong '+dn, r?starStr(r):'', dn===v.w.length?'done':'', dn===v.w.length?'✓':'', (i*50)%360, function(){ startPlay('vocab',-5,{v:i}); })); });
+  } else {
+    var all=el('button','pri','▶ Lượt mới (ưu tiên câu chưa xong)'); all.style.cssText='display:block;margin:10px auto;font-size:16px;padding:12px 18px';
+    all.onclick=function(){ startPlay(gid,-2); }; b.appendChild(all);
+    TOPICS.forEach(function(t,ti){ var dn=0; keysOf(ti).forEach(function(k){ if(mpOf(gid)[k]) dn++; });
+      gr.appendChild(lcard(t.ic,(ti+1)+'. '+topicName(t), t.s.length+' câu · xong '+dn, '', dn===t.s.length?'done':'', dn===t.s.length?'✓':'', (ti*36)%360, function(){ startPlay(gid,ti); })); });
+  }
+  b.appendChild(gr); show('hub');
+}
+
+// 2) Hội thoại ngắn
+function drawDialog(q,b){
+  var d=DIALOGS[P.opt.d];
+  if(!P.log){ P.log=el('div','chat'); }
+  b.appendChild(el('div','sechead',d.ic+' '+(LANG==='en'?d.en:d.vi))); b.appendChild(P.log);
+  var line=P.qs[P.i], k=line.k;
+  function bubble(who,k2){ var w=el('div','bub '+(who==='B'?'me':'you')); var t=el('div','tg noi18n',tg(k2)); w.appendChild(t); if(ro(k2)) w.appendChild(el('div','ro noi18n',ro(k2))); w.appendChild(el('div','mn noi18n',mean(k2))); w.onclick=function(){ say(tg(k2)); }; P.log.appendChild(w); w.scrollIntoView({block:'end'}); }
+  var r=el('div','row2');
+  if(line.w==='A'){
+    bubble('A',k); say(tg(k));
+    var nb=el('button','pri','Tiếp ▶'); nb.onclick=function(){ P.ok++; P.xp+=2; next(); }; r.appendChild(nb); b.appendChild(r);
+  } else {
+    b.appendChild(el('div','lab','Đến lượt bạn: chọn câu nên nói'));
+    var hint=el('div','mn noi18n','💭 '+mean(k)); hint.style.cssText='text-align:center;opacity:.85'; b.appendChild(hint);
+    var others=L.shuffle(allKeys().filter(function(x){ return x!==k && tg(x)!==tg(k); })).slice(0,2), opts=L.shuffle(others.concat([k]));
+    var box=el('div','opts'), wrong=false;
+    opts.forEach(function(x){ var bt=el('button','noi18n',tg(x)); bt.onclick=function(){
+      if(x===k){ bubble('B',k); say(tg(k)); if(!wrong){ P.ok++; P.xp+=10; } setTimeout(next, 900); [].forEach.call(box.children,function(c){ c.disabled=true; }); }
+      else { bt.classList.add('bad'); bt.disabled=true; if(!wrong){ wrong=true; P.err++; } }
+    }; box.appendChild(bt); });
+    b.appendChild(box);
+  }
+}
+
+// 3) Gõ lại câu
+function drawType(q,b){
+  var k=q.k, s=sen(k), c=el('div','qcard pop');
+  c.appendChild(el('div','lab','Gõ câu '+LANGS[S.lang].vi+' có nghĩa:')); c.appendChild(el('div','mn noi18n',mean(k)));
+  c.appendChild(sayBtn(function(){ return tg(k); })); b.appendChild(c);
+  var inp=document.createElement('input'); inp.type='text'; inp.className='tin'; inp.lang=LANGS[S.lang].tag; inp.autocomplete='off'; inp.setAttribute('autocapitalize','off'); inp.spellcheck=false;
+  inp.placeholder = S.lang==='en' ? 'Gõ câu tiếng Anh…' : (S.lang==='ja' ? 'Gõ chữ Nhật hoặc Romaji…' : 'Gõ chữ Hoa hoặc Pinyin (không cần dấu)…');
+  b.appendChild(inp); var fb=el('div','fb'); b.appendChild(fb);
+  var tries=0, hintN=0, done=false;
+  var r=el('div','row2'), hb=el('button',null,'💡 Gợi ý'), sk=el('button',null,'Bỏ qua'), ck=el('button','pri','Kiểm tra');
+  function reveal(good){ done=true; var a=el('div','qcard'); a.appendChild(el('div','tg noi18n',tg(k))); if(L.reading(s,S.lang)) a.appendChild(el('div','ro noi18n',L.reading(s,S.lang))); b.insertBefore(a, r); say(tg(k));
+    ck.textContent='Tiếp ▶'; hb.disabled=true; sk.disabled=true; if(good){ mpMark('type',k); mark(k,true); } }
+  ck.onclick=function(){ if(done) return next(); tries++;
+    if(L.typedOk(inp.value, s, S.lang)){ fb.className='fb ok'; fb.textContent='✓ Chính xác!'; reveal(hintN===0 && tries<=2); if(!(hintN===0&&tries<=2)) P.ok++; }
+    else { fb.className='fb bad'; fb.textContent='Chưa đúng, thử lại nhé! (bấm 💡 nếu cần)'; inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); if(tries===1) mark(k,false); } };
+  hb.onclick=function(){ hintN+=2; fb.className='fb'; fb.textContent='Gợi ý: '+L.hintText(s,S.lang,hintN)+(L.reading(s,S.lang)?'  ('+L.reading(s,S.lang).split(' ').slice(0,Math.ceil(hintN/2)).join(' ')+'…)':''); fb.classList.add('noi18n'); };
+  sk.onclick=function(){ if(done) return; if(tries===0) mark(k,false); fb.className='fb bad'; fb.textContent='Đáp án:'; reveal(false); };
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); ck.click(); } });
+  r.appendChild(hb); r.appendChild(sk); r.appendChild(ck); b.appendChild(r);
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} },100);
+  if(+S.set.auto) setTimeout(function(){ say(tg(k)); },250);
+}
+
+// 4) Nói theo (nhận giọng nói của trình duyệt)
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function drawSpeak(q,b){
+  var k=q.k, s=sen(k), c=el('div','qcard pop');
+  c.appendChild(el('div','lab','Nghe rồi nói lại câu này')); c.appendChild(el('div','tg noi18n',tg(k))); if(ro(k)) c.appendChild(el('div','ro noi18n',ro(k)));
+  c.appendChild(el('div','mn noi18n',mean(k))); c.appendChild(sayBtn(function(){ return tg(k); })); b.appendChild(c);
+  var fb=el('div','fb'), r=el('div','row2'), done=false, tries=0;
+  var mic=el('button','say big','🎙️'); mic.title='Bấm rồi nói'; b.appendChild(mic); b.appendChild(fb);
+  var nb=el('button',null,'Bỏ qua'); nb.onclick=function(){ if(!done && tries===0) mark(k,false); next(); };
+  function pass(){ done=true; mpMark('speak',k); if(tries<=2) mark(k,true); else P.ok++; nb.textContent='Tiếp ▶'; nb.classList.add('pri'); mic.disabled=true; }
+  if(!SR){
+    fb.className='fb'; fb.textContent='Trình duyệt này chưa nghe được giọng nói (nên dùng Chrome trên Android hoặc máy tính). Bạn có thể tự đọc to rồi bấm "Tôi đã nói".';
+    mic.disabled=true; var self=el('button',null,'✋ Tôi đã nói'); self.onclick=function(){ if(done) return; tries=1; fb.className='fb ok'; fb.textContent='✓ Tốt lắm!'; pass(); }; r.appendChild(self);
+  } else {
+    mic.onclick=function(){ if(done) return; try{ speechSynthesis.cancel(); }catch(e){}
+      var rec=new SR(); rec.lang=LANGS[S.lang].voice; rec.interimResults=false; rec.maxAlternatives=5;
+      mic.classList.add('rec'); fb.className='fb'; fb.textContent='🎧 Đang nghe… hãy nói';
+      rec.onresult=function(e){ tries++; var best=0, heard=''; var res=e.results[0]; for(var i=0;i<res.length;i++){ var v=L.similar(res[i].transcript, s, S.lang); if(v>best){ best=v; heard=res[i].transcript; } }
+        var pct=Math.round(best*100); var t=el('span','noi18n',' "'+heard+'"');
+        if(best>=0.7){ fb.className='fb ok'; fb.textContent='✓ Giống '+pct+'% · máy nghe:'; fb.appendChild(t); pass(); say(tg(k)); }
+        else { fb.className='fb bad'; fb.textContent='Giống '+pct+'%, thử lại nhé · máy nghe:'; fb.appendChild(t); if(tries===1) mark(k,false); } };
+      rec.onerror=function(e){ fb.className='fb bad'; fb.textContent= e.error==='not-allowed' ? 'Chưa cho phép dùng micro. Hãy cho phép micro rồi thử lại.' : 'Không nghe rõ, thử lại nhé.'; };
+      rec.onend=function(){ mic.classList.remove('rec'); };
+      try{ rec.start(); }catch(err){ fb.textContent='Không mở được micro.'; } };
+  }
+  r.appendChild(nb); b.appendChild(r);
+  if(+S.set.auto) setTimeout(function(){ say(tg(k)); },250);
+}
+
+// 5) Từ vựng theo chủ đề: nối hình với từ
+function drawVocab(q,b){
+  var v=VOCAB[P.opt.v], words=q.ws; // q.ws: danh sách [chỉ số từ]
+  b.appendChild(el('div','sechead',v.ic+' '+(LANG==='en'?v.en:v.vi)+' · nối hình với từ'));
+  var g=el('div','match'), left=el('div','mcol'), right=el('div','mcol'); g.appendChild(left); g.appendChild(right); b.appendChild(g);
+  var fb=el('div','fb'); b.appendChild(fb);
+  var selL=null, selR=null, left_n=words.length, missed={};
+  function tryMatch(){ if(selL===null||selR===null) return;
+    var a=selL, c=selR; selL=selR=null;
+    if(a.dataset.j===c.dataset.j){ var w=v.w[+a.dataset.j]; a.classList.add('ok'); c.classList.add('ok'); a.onclick=c.onclick=null; sayRate(vWord(w), S.lang, S.set.rate);
+      fb.className='fb ok noi18n'; fb.textContent=w[0]+' '+vWord(w)+(vRead(w)?' ('+vRead(w)+')':'')+' = '+vMean(w);
+      mpMark('vocab', P.opt.v+'-'+a.dataset.j); if(!missed[a.dataset.j]){ P.ok++; P.xp+=5; }
+      if(--left_n===0){ var nb=el('button','pri','Tiếp ▶'); nb.onclick=next; var r=el('div','row2'); r.appendChild(nb); b.appendChild(r); } }
+    else { missed[a.dataset.j]=1; P.err++; [a,c].forEach(function(x){ x.classList.remove('on'); x.classList.remove('bad'); void x.offsetWidth; x.classList.add('bad'); }); }
+    [].forEach.call(g.querySelectorAll('.on'),function(x){ x.classList.remove('on'); });
+  }
+  L.shuffle(words).forEach(function(j){ var t=el('button','mt pic',v.w[j][0]); t.dataset.j=j; t.onclick=function(){ [].forEach.call(left.children,function(x){ x.classList.remove('on'); }); t.classList.add('on'); selL=t; tryMatch(); }; left.appendChild(t); });
+  L.shuffle(words).forEach(function(j){ var w=v.w[j], t=el('button','mt noi18n'); t.lang=LANGS[S.lang].tag; t.appendChild(el('b',null,vWord(w))); if(vRead(w)&&+S.set.ro) t.appendChild(el('small',null,vRead(w))); t.dataset.j=j;
+    t.onclick=function(){ [].forEach.call(right.children,function(x){ x.classList.remove('on'); }); t.classList.add('on'); selR=t; say(vWord(w)); tryMatch(); }; right.appendChild(t); });
+}
+
+// 6) Nghe nhanh: nghe tốc độ nhanh 1 lần (được nghe lại 1 lần), chọn nghĩa trước khi hết giờ
+var fastT=null;
+function drawFast(q,b){
+  var k=q.k, c=el('div','qcard pop'); c.appendChild(el('div','lab','Nghe tốc độ nhanh và chọn nghĩa đúng'));
+  var replay=1, rb=el('button','say big','🔊'); c.appendChild(rb);
+  var tb=el('div','bar'); tb.style.margin='10px 0 0'; var ti=el('i'); ti.style.background='var(--acc)'; ti.style.width='100%'; tb.appendChild(ti); c.appendChild(tb); b.appendChild(c);
+  var info=el('div','note','Được nghe lại 1 lần'); c.appendChild(info);
+  rb.onclick=function(){ if(replay<=0) return; replay--; sayRate(tg(k), S.lang, 1.15); info.textContent='Hết lượt nghe lại'; };
+  var fb=el('div','fb'), box=el('div','opts'), done=false, list=L.choices(k, allKeys(), 4);
+  function end(good, btn){ if(done) return; done=true; clearInterval(fastT); if(good){ mpMark('fast',k); mark(k,true); } else mark(k,false);
+    if(btn) btn.classList.add(good?'ok':'bad'); [].forEach.call(box.children,function(x,j){ if(list[j]===k) x.classList.add('ok'); x.disabled=true; });
+    fb.className='fb '+(good?'ok':'bad'); fb.textContent=(good?'✓ Đúng rồi!':'✗ Câu vừa nghe:'); var t=el('div','tg noi18n',tg(k)); fb.appendChild(t);
+    var nb=el('button','pri','Tiếp ▶'); nb.onclick=next; var r=el('div','row2'); r.appendChild(nb); b.appendChild(r); }
+  list.forEach(function(x){ var bt=el('button','noi18n',mean(x)); bt.onclick=function(){ end(x===k, bt); }; box.appendChild(bt); });
+  b.appendChild(box); b.appendChild(fb);
+  var T0=Date.now(), LIM=12000; clearInterval(fastT);
+  fastT=setInterval(function(){ var left=1-(Date.now()-T0)/LIM; ti.style.width=Math.max(0,left*100)+'%'; if(left<=0){ fb.className='fb bad'; end(false); } },100);
+  setTimeout(function(){ sayRate(tg(k), S.lang, 1.15); },300);
+}
+
 function finish(){
   $('pBar').style.width='100%';
-  var stars=P.mode==='learn'?3:L.stars(P.err, P.qs.length);
+  var stars=P.mode==='learn'?3:L.stars(P.err, P.mode==='vocab'?P.qs.length*5:P.qs.length);
   if(P.mode==='learn'){ P.xp=P.qs.length*2; P.qs.forEach(function(q){ var key=S.lang+':'+q.k; if(!S.know[key]) S.know[key]=1; }); }
-  var id = P.mode==='kana' ? 'kana:'+P.opt.set : (P.ti>=0 ? TOPICS[P.ti].id+':'+P.mode : '');
+  clearInterval(fastT);
+  if(P.mode==='dialog') mpMark('dialog', P.opt.d);
+  var id = P.mode==='kana' ? 'kana:'+P.opt.set : P.mode==='dialog' ? 'dlg:'+P.opt.d : P.mode==='vocab' ? 'voc:'+P.opt.v : (P.ti>=0 ? TOPICS[P.ti].id+':'+P.mode : '');
   var recKey=S.lang+':'+id, old=S.rec[recKey]||0, newBest=false;
   if(id && P.mode!=='learn'){ if(stars>old){ S.rec[recKey]=stars; newBest=old>0; } }
   gainXp(P.xp); save();
   $('wStars').textContent=starStr(stars);
   var txt=[]; if(P.mode==='learn') txt.push('Đã xem hết '+P.qs.length+' câu. Giờ thử Ghép câu nhé!');
-  else txt.push('Đúng '+(P.qs.length-P.err)+'/'+P.qs.length+' câu');
+  else if(P.mode==='dialog') txt.push('Xong hội thoại · chọn sai '+P.err+' lần');
+  else if(P.mode==='vocab') txt.push('Nối sai '+P.err+' lần');
+  else txt.push('Đúng '+Math.max(0,P.qs.length-P.err)+'/'+P.qs.length+' câu');
   txt.push('+'+P.xp+' XP · 🔥 '+S.st.days+' ngày liên tiếp'); if(newBest) txt.push('🏅 Kỷ lục mới!');
   $('wTxt').textContent=txt.join('\n'); $('mWin').classList.add('show');
 }
-function backFromPlay(){ try{ speechSynthesis.cancel(); }catch(e){} $('mWin').classList.remove('show'); if(P && P.ti>=0) openTopic(P.ti); else openTopics(); }
+function backFromPlay(){ try{ speechSynthesis.cancel(); }catch(e){} clearInterval(fastT); $('mWin').classList.remove('show'); if(P && P.hub) openHub(P.hub); else if(P && P.ti>=0) openTopic(P.ti); else openTopics(); }
 $('wBack').onclick=backFromPlay;
 $('wAgain').onclick=function(){ $('mWin').classList.remove('show'); startPlay(P.mode, P.ti, P.opt); };
 $('pBack').onclick=backFromPlay;
-$('tBack').onclick=openModes; $('mBack').onclick=goHome; $('oBack').onclick=openTopics;
+$('tBack').onclick=openModes; $('hBack').onclick=openModes; $('mBack').onclick=goHome; $('oBack').onclick=openTopics;
 
 // ---------- Cài đặt ----------
 function openSet(){ $('sAuto').value=String(+S.set.auto); $('sRate').value=String(S.set.rate); $('sRo').value=String(+S.set.ro); $('sN').value=String(S.set.n);
   loadVoices(); var vn=function(l){ var v=voiceFor(l); return v?v.name:'chưa có'; };
   $('sVoice').textContent='Giọng Anh: '+vn('en')+' · Giọng Nhật: '+vn('ja')+' · Giọng Hoa: '+vn('zh')+'. Thiếu giọng: vào Cài đặt điện thoại/máy tính → Ngôn ngữ → thêm ngôn ngữ đó (giọng nói), hoặc mở bằng Chrome.';
   $('mSet').classList.add('show'); }
-$('hSet').onclick=$('mSet').onclick=$('tSet').onclick=$('oSet').onclick=openSet;
+$('hSet').onclick=$('hSet2').onclick=$('mSet').onclick=$('tSet').onclick=$('oSet').onclick=openSet;
 $('sClose').onclick=function(){ $('mSet').classList.remove('show'); };
 $('sSave').onclick=function(){ S.set={auto:+$('sAuto').value, rate:+$('sRate').value, ro:+$('sRo').value, n:+$('sN').value}; save(); $('mSet').classList.remove('show'); toast('Đã lưu cài đặt');
   if($('topic').classList.contains('on')) openTopic(curTopic); };
@@ -514,7 +703,7 @@ if(!S.prof) S.prof={name:'',av:'🦊'};
 var AVS=['🦊','🐼','🐯','🦁','🐸','🐵','🦄','🐙','🦉','🐧','🐶','🐱','🚀','⚡','🔥','🎯','👑','🧠'];
 function shrink(file, size, cb){ var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){ var s=Math.min(1,size/Math.max(im.width,im.height)); var c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.85)); }; im.onerror=function(){cb(null);}; im.src=fr.result; }; fr.readAsDataURL(file); }
 function setAv(e,av){ e.innerHTML=''; if(av && av.indexOf('data:')===0){ var i=document.createElement('img'); i.src=av; e.appendChild(i); } else e.textContent=av||'🙂'; }
-function drawChip(){ var c=$('profChip'); c.innerHTML=''; var a=el('span','av'); setAv(a,S.prof.av); c.appendChild(a); c.appendChild(el('span',null,S.prof.name||'Đặt biệt danh của bạn')); }
+function drawChip(){ var c=$('profChip'); c.innerHTML=''; var a=el('span','av'); setAv(a,S.prof.av); c.appendChild(a); c.appendChild(el('span',null,S.prof.name||'Đặt biệt danh của bạn')); if(isAdmin()) c.appendChild(el('span','stat','👑 Admin')); }
 var pTmp=null;
 function drawProfModal(){ setAv($('pAv'),pTmp.av); var g=$('pGrid'); g.innerHTML=''; AVS.forEach(function(e){ var b=el('button',pTmp.av===e?'on':'',e); b.onclick=function(){ pTmp.av=e; drawProfModal(); }; g.appendChild(b); });
   $('pInfo').textContent='Cấp '+L.level(S.xp)+' · '+(S.xp||0)+' XP · 🔥 '+(S.st.days||0)+' ngày · Thuộc: Anh '+knowN('en')+', Nhật '+knowN('ja')+', Hoa '+knowN('zh')+' câu'; }
@@ -522,7 +711,7 @@ $('profChip').onclick=function(){ pTmp={name:S.prof.name||'',av:S.prof.av||'🦊
 $('pUp').onclick=function(){ $('pFile').click(); };
 $('pFile').onchange=function(){ var f=this.files[0]; this.value=''; if(!f) return; shrink(f,128,function(d){ if(d){ pTmp.av=d; drawProfModal(); } }); };
 $('pCancel').onclick=function(){ $('mProf').classList.remove('show'); };
-$('pSave').onclick=function(){ S.prof={name:$('pName').value.trim().slice(0,16), av:pTmp.av}; save(); drawChip(); $('mProf').classList.remove('show'); toast('Đã lưu hồ sơ'); };
+$('pSave').onclick=function(){ S.prof={name:$('pName').value.trim().slice(0,16), av:pTmp.av}; save(); drawChip(); $('mProf').classList.remove('show'); toast(isAdmin()?'👑 Chào Admin LongOK: đã mở hết các chế độ':'Đã lưu hồ sơ'); };
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var m=document.querySelector('.modal.show'); if(m) m.classList.remove('show'); } });
 
 // ---------- Toàn màn hình + cài app (dùng lại từ Nhanh Tay Lẹ Mắt) ----------
@@ -553,7 +742,15 @@ if(S.lang===S.native || !LANGS[S.lang]) S.lang=learnable()[0];
 var LANG=S.native;
 var I18N_E={
 'Trò Chơi Ngôn Ngữ':'Language Games','Học tiếng Anh · Nhật · Hoa qua trò chơi':'Learn English · Japanese · Chinese by playing',
-'Giao tiếp mỗi ngày':'Everyday talk','150 câu nói hằng ngày, 10 chủ đề':'150 everyday sentences, 10 topics','Hội thoại ngắn':'Short dialogues','Nói qua lại theo tình huống':'Back-and-forth talk in real situations','Gõ lại câu':'Type the sentence','Nghe hoặc xem nghĩa rồi tự gõ':'Listen or see the meaning, then type it','Nói theo':'Speak after me','Máy đọc, bạn nói lại, máy chấm':'Listen, repeat, get a score','Từ vựng theo chủ đề':'Topic vocabulary','Ghép từ với hình':'Match words with pictures','Nghe nhanh':'Fast listening','Nghe tốc độ thật như xem phim':'Real-speed listening, like movies','🛠 Sắp có':'🛠 Coming soon','Hoàn thành chế độ trước để vào chế độ này':'Finish the previous mode to open this one','Chế độ này sắp có!':'This mode is coming soon!','Thuộc 80% số câu ở chế độ trước để mở chế độ sau':'Learn 80% of the sentences in a mode to unlock the next one',
+'Giao tiếp mỗi ngày':'Everyday talk','150 câu nói hằng ngày, 10 chủ đề':'150 everyday sentences, 10 topics','Hội thoại ngắn':'Short dialogues','Nói qua lại theo tình huống':'Back-and-forth talk in real situations','Gõ lại câu':'Type the sentence','Nghe hoặc xem nghĩa rồi tự gõ':'Listen or see the meaning, then type it','Nói theo':'Speak after me','Máy đọc, bạn nói lại, máy chấm':'Listen, repeat, get a score','Từ vựng theo chủ đề':'Topic vocabulary','Ghép từ với hình':'Match words with pictures','Nghe nhanh':'Fast listening','Nghe tốc độ thật như xem phim':'Real-speed listening, like movies','🛠 Sắp có':'🛠 Coming soon','👑 Admin LongOK: đã mở hết các chế độ để kiểm tra':'👑 Admin LongOK: all modes unlocked for testing','Xong 80% ở chế độ trước để mở chế độ sau':'Finish 80% of a mode to unlock the next one','👑 Chào Admin LongOK: đã mở hết các chế độ':'👑 Hi Admin LongOK: all modes unlocked',
+'Đến lượt bạn: chọn câu nên nói':'Your turn: pick what to say','Gõ câu tiếng Anh…':'Type the English sentence…','Gõ chữ Nhật hoặc Romaji…':'Type Japanese or Romaji…','Gõ chữ Hoa hoặc Pinyin (không cần dấu)…':'Type Chinese or Pinyin (no tone marks needed)…',
+'✓ Chính xác!':'✓ Correct!','Chưa đúng, thử lại nhé! (bấm 💡 nếu cần)':'Not yet, try again! (tap 💡 if needed)','Bỏ qua':'Skip','Kiểm tra':'Check','Đáp án:':'Answer:',
+'Nghe rồi nói lại câu này':'Listen, then say this sentence','Bấm rồi nói':'Tap, then speak','🎧 Đang nghe… hãy nói':'🎧 Listening… speak now','✋ Tôi đã nói':'✋ I said it','✓ Tốt lắm!':'✓ Well done!',
+'Trình duyệt này chưa nghe được giọng nói (nên dùng Chrome trên Android hoặc máy tính). Bạn có thể tự đọc to rồi bấm "Tôi đã nói".':'This browser cannot hear speech (use Chrome on Android or a computer). Read it aloud yourself, then tap "I said it".',
+'Chưa cho phép dùng micro. Hãy cho phép micro rồi thử lại.':'Microphone not allowed. Allow the microphone and try again.','Không nghe rõ, thử lại nhé.':'Could not hear clearly, try again.','Không mở được micro.':'Could not open the microphone.',
+'Nghe tốc độ nhanh và chọn nghĩa đúng':'Listen at full speed and pick the meaning','Được nghe lại 1 lần':'1 replay left','Hết lượt nghe lại':'No replays left','✗ Câu vừa nghe:':'✗ You heard:','Chế độ Nghe nhanh: dùng nút 🔊 trong khung (chỉ 1 lần)':'Fast listening: use the 🔊 button in the card (once only)',
+'▶ Lượt mới (ưu tiên câu chưa xong)':'▶ New round (unfinished sentences first)','Tiếng Nhật gõ chữ Nhật hoặc Romaji; tiếng Hoa gõ chữ Hoa hoặc Pinyin không cần dấu.':'Japanese: type Japanese or Romaji. Chinese: type Chinese or Pinyin without tone marks.',
+'Cần cho phép micro. Chạy tốt nhất trên Chrome (Android, máy tính).':'Needs microphone access. Works best in Chrome (Android, computer).','Câu đọc nhanh, chỉ được nghe lại 1 lần, có 12 giây để chọn.':'Fast voice, 1 replay only, 12 seconds to answer.','Hoàn thành chế độ trước để vào chế độ này':'Finish the previous mode to open this one','Chế độ này sắp có!':'This mode is coming soon!','Thuộc 80% số câu ở chế độ trước để mở chế độ sau':'Learn 80% of the sentences in a mode to unlock the next one',
 'Tiếng mẹ đẻ của bạn:':'Your native language:','Chọn tiếng muốn học':'Choose a language to learn','Tiếng Hoa':'Chinese','Câu Tiếng Hoa':'Chinese sentence','Câu giao tiếp + phiên âm Pinyin':'Everyday sentences + Pinyin',
 'Cài đặt':'Settings','Toàn màn hình':'Full screen','Thoát toàn màn hình':'Exit full screen','Cài app':'Install app',
 'Tiếng Anh':'English','Tiếng Nhật':'Japanese','Câu giao tiếp hằng ngày':'Everyday sentences','Câu giao tiếp + bảng chữ Kana':'Everyday sentences + Kana alphabet',
@@ -575,9 +772,12 @@ var I18N_E={
 'Bộ nhớ trình duyệt đầy, tiến độ có thể không được lưu.':'Browser storage is full, progress may not be saved.',
 'Đã xem hết':'Viewed all'
 };
-TOPICS.forEach(function(t){ I18N_E[t.vi]=t.en; });
+TOPICS.forEach(function(t){ I18N_E[t.vi]=t.en; }); DIALOGS.forEach(function(d){ I18N_E[d.vi]=d.en; }); VOCAB.forEach(function(v){ I18N_E[v.vi]=v.en; }); GAMES.forEach(function(g){ if(g.tip && !I18N_E[g.tip]) I18N_E[g.tip]=g.tip; });
 var I18N_P=[
-[/^Cấp (\d+)$/,'Level $1'],[/^🔒 Hoàn thành chế độ (\d+) để mở$/,'🔒 Finish mode $1 to unlock'],[/^Đã thuộc (\d+)\/(\d+) câu ✓$/,'Learned $1/$2 sentences ✓'],[/^(\d+) ngày liên tiếp$/,'$1-day streak'],[/^Đã thuộc (\d+)\/(\d+) câu$/,'Learned $1/$2 sentences'],
+[/^Cấp (\d+)$/,'Level $1'],[/^Đã xong (\d+)\/(\d+) (câu|bài|từ)( ✓)?$/,function(m,a,b,c,d){ return 'Done '+a+'/'+b+' '+({'câu':'sentences','bài':'dialogues','từ':'words'})[c]+(d||''); }],
+[/^(\d+) lượt nói$/,'$1 lines'],[/^(\d+) từ · xong (\d+)$/,'$1 words · done $2'],[/^(\d+) câu · xong (\d+)$/,'$1 sentences · done $2'],[/^Gõ câu (Tiếng Anh|Tiếng Nhật|Tiếng Hoa) có nghĩa:$/,function(m,a){ return 'Type the '+I18N_E[a]+' sentence that means:'; }],
+[/^(.+) · nối hình với từ$/,function(m,a){ return (I18N_E[a]||a)+' · match pictures and words'; }],[/^Xong hội thoại · chọn sai (\d+) lần$/,'Dialogue done · $1 wrong picks'],[/^Nối sai (\d+) lần$/,'$1 wrong matches'],
+[/^✓ Giống (\d+)% · máy nghe:$/,'✓ $1% match · heard:'],[/^Giống (\d+)%, thử lại nhé · máy nghe:$/,'$1% match, try again · heard:'],[/^Gợi ý: /,'Hint: '],[/^🔒 Hoàn thành chế độ (\d+) để mở$/,'🔒 Finish mode $1 to unlock'],[/^Đã thuộc (\d+)\/(\d+) câu ✓$/,'Learned $1/$2 sentences ✓'],[/^(\d+) ngày liên tiếp$/,'$1-day streak'],[/^Đã thuộc (\d+)\/(\d+) câu$/,'Learned $1/$2 sentences'],
 [/^(\d+) câu · thuộc (\d+)$/,'$1 sentences · learned $2'],[/^(\d+) câu cần ôn$/,'$1 to review'],[/^(\d+)\. (.+)$/,function(m,a,b){ return a+'. '+(I18N_E[b]||b); }],
 [/^Ghép thành câu (Tiếng Anh|Tiếng Nhật|Tiếng Hoa) có nghĩa:$/,function(m,a){ return 'Build the '+I18N_E[a]+' sentence that means:'; }],
 [/^Chưa đúng, (\d+) mảnh đầu đúng\. Thử lại nhé!$/,'Not yet: the first $1 pieces are right. Try again!'],[/^✓ Chính xác! /,'✓ Correct! '],
@@ -619,13 +819,13 @@ function i18nApply(){
 }
 function setLang(l){ LANG=l; S.native=l; if(S.lang===l) S.lang=learnable()[0]; save(); try{ localStorage.setItem('gtmn_lang',l); }catch(e){}
   // vẽ lại màn đang mở (tên chủ đề, nghĩa câu đổi theo ngôn ngữ)
-  if($('modes').classList.contains('on')) openModes(); else if($('topics').classList.contains('on')) openTopics(); else if($('topic').classList.contains('on')) openTopic(curTopic); else drawHome();
+  if($('modes').classList.contains('on')) openModes(); else if($('hub').classList.contains('on')) openHub(curHub); else if($('topics').classList.contains('on')) openTopics(); else if($('topic').classList.contains('on')) openTopic(curTopic); else drawHome();
   i18nApply(); }
 $('natVi').onclick=function(){ setLang('vi'); toast('Tiếng mẹ đẻ: Tiếng Việt'); };
 $('natEn').onclick=function(){ setLang('en'); toast('Native language: English'); };
 i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','label']});
 drawHome(); i18nApply();
-window.__gt={S:S, startPlay:startPlay, openTopic:openTopic, openTopics:openTopics, setLang:setLang};
+window.__gt={P:function(){return P;}, tgt:function(k){return tg(k);}, S:S, startPlay:startPlay, openTopic:openTopic, openTopics:openTopics, setLang:setLang};
 })();
 </script>
 </body>

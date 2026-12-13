@@ -55,8 +55,34 @@ function pick(list, n, weak, R){
   var rest = shuffle(list.filter(function(x){ return !(weak && weak[x]); }), R);
   return w.slice(0, Math.ceil(n/2)).concat(rest).concat(w.slice(Math.ceil(n/2))).slice(0, n);
 }
+
+// ---- Chế độ 3 (gõ) & 4 (nói): so sánh câu trả lời ----
+function stripMarks(t){ return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC'); }
+// Chuẩn hóa để so: bỏ dấu câu, khoảng trắng, hoa/thường; Latin bỏ dấu thanh (pinyin, romaji ō)
+function fold(t){
+  t=String(t).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[。、！？!?.,，「」…~〜：:;"\-\s]/g,'').replace(/'/g,'');
+  t=stripMarks(t);
+  return t.replace(/ou/g,'o').replace(/oo/g,'o').replace(/uu/g,'u');
+}
+// Đúng nếu khớp câu gốc, hoặc khớp cách đọc (romaji/pinyin) với tiếng Nhật/Hoa
+function typedOk(input, sen, lang){
+  var a=fold(input); if(!a) return false;
+  if(a===fold(target(sen,lang))) return true;
+  var rd=reading(sen,lang); return !!rd && a===fold(rd);
+}
+function lev(a,b){ a=Array.from(a); b=Array.from(b); var m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  var prev=[],cur=[],i,j; for(j=0;j<=n;j++) prev[j]=j;
+  for(i=1;i<=m;i++){ cur=[i]; for(j=1;j<=n;j++){ cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1)); } prev=cur; } return prev[n]; }
+// Độ giống (0..1) giữa câu nghe được và câu gốc
+function similar(heard, sen, lang){
+  var a=fold(heard), best=0; [target(sen,lang), reading(sen,lang)].forEach(function(t){ if(!t) return; var b=fold(t); if(!b) return; var v=1-lev(a,b)/Math.max(a.length,b.length); if(v>best) best=v; });
+  return Math.max(0,best);
+}
+// Gợi ý gõ: hiện vài chữ đầu
+function hintText(sen, lang, n){ var t=Array.from(target(sen,lang)); return t.slice(0,n).join('')+(n<t.length?'…':''); }
+
 function level(xp){ return Math.floor(Math.sqrt((xp||0)/50))+1; }
 
 root.GameLogic = {rng:rng, shuffle:shuffle, shuffleNew:shuffleNew, jaShow:jaShow, target:target, reading:reading, cjk:cjk, tiles:tiles, sameSeq:sameSeq,
-  goodPrefix:goodPrefix, choices:choices, stars:stars, dayKey:dayKey, streak:streak, pick:pick, level:level};
+  goodPrefix:goodPrefix, choices:choices, stars:stars, dayKey:dayKey, streak:streak, pick:pick, level:level, fold:fold, typedOk:typedOk, lev:lev, similar:similar, hintText:hintText};
 })(typeof window!=='undefined' ? window : globalThis);
