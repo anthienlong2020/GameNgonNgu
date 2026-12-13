@@ -1,6 +1,6 @@
 # TroChoiNgonNgu – Trò Chơi Ngôn Ngữ (bản web)
 
-Chơi online (công khai): https://anthienlong2020.github.io/game-ngon-ngu/ – GitHub: https://github.com/anthienlong2020/game-ngon-ngu (code để phẳng ở gốc, nhánh main)
+Chơi online (công khai): https://anthienlong2020.github.io/GameNgonNgu/ – GitHub: https://github.com/anthienlong2020/GameNgonNgu (code để phẳng ở gốc, nhánh main)
 Trên máy: mở `index.html` bằng trình duyệt bất kỳ. 1 file, không cần mạng.
 (Tên cũ: GiaoTiepMoiNgay – nay "Giao tiếp mỗi ngày" là chế độ 1 trong game.)
 
@@ -35,4 +35,4 @@ Bộ chữ SVG (GLYPH, phần Kana), hồ sơ người chơi, khung song ngữ V
 ## Lưu ý
 - Giọng đọc dùng giọng có sẵn trong máy (miễn phí). Thiếu giọng: Cài đặt máy → Ngôn ngữ → thêm ngôn ngữ đó, hoặc dùng Chrome.
 - Tiến độ lưu trong trình duyệt của từng máy.
-- Sửa code xong: đồng bộ lên Drive VÀ đẩy lên repo game-ngon-ngu.
+- Sửa code xong: đồng bộ lên Drive VÀ đẩy lên repo GameNgonNgu.
